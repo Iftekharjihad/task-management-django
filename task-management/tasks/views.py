@@ -1,7 +1,8 @@
 from django.shortcuts import render
 from django.http import HttpResponse
 from tasks.forms import TaskForm, TaskModelForm
-from tasks.models import Employee,Task
+from tasks.models import Employee,Task,TaskDetail
+from datetime import date
 
 # Create your views here.
 
@@ -47,3 +48,25 @@ def create_task(request):
     
     context = {"form": form}
     return render(request,"task_form.html",context)
+
+def view_task(request):
+    # retrive all data from tasks model
+    # tasks = Task.objects.all()
+    # # retrive a specific task
+    # task_3 = Task.objects.get(id=1)
+
+    # Fetch the first task
+    """ Show the tasks that are completed"""
+    # tasks = Task.objects.filter(status="COMPLETED")
+
+    """ Show the task which due date is today"""
+    # tasks = Task.objects.filter(due_date=date.today())
+
+    """ Show the task whose priority is not Low """
+    # tasks = TaskDetail.objects.exclude(priority="L")
+
+    """ Show all the tasks that contain paper"""
+    tasks = Task.objects.filter(title__icontains="loss")
+
+    return render(request, "show_task.html", {"tasks": tasks})
+    # return render(request, "show_task.html", {"tasks": tasks, "task3": task_3, "first_task": first_task})

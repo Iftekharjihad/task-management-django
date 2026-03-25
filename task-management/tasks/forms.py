@@ -14,9 +14,9 @@ class TaskForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields['assigned_to'].choices = [(emp.id, emp.name) for emp in employees]
 
-class StyledForMixin:
+class StyledFormMixin:
     """ Mixing to apply style to form fiend """
-    default_classes = "border border-gray-500 w-full rounded-lg shadow-sm focus:border-rose-500 focus:ring-rose-500"
+    default_classes = "border-2 border-gray-300 w-full p-3 rounded-lg shadow-sm focus:outline-none focus:border-rose-500    focus:ring-rose-500"
     def apply_styled_widgets(self):
         for field_name, field in self.fields.items():
             if isinstance(field.widget, forms.TextInput):
@@ -26,12 +26,13 @@ class StyledForMixin:
                 })
             elif isinstance(field.widget, forms.Textarea):
                 field.widget.attrs.update({
-                    'class': self.default_classes,
-                    'placeholder': f"Enter {field.label.lower()}"
+                    'class': f"{self.default_classes} ",
+                    'placeholder': f"Enter {field.label.lower()}",
+                    'rows': 5
                 })
             elif isinstance(field.widget, forms.SelectDateWidget):
                 field.widget.attrs.update({
-                    'class': "border border-gray-500 rounded-lg shadow-sm focus:border-rose-500 focus:ring-rose-500"
+                    'class': self.default_classes
                 })
             elif isinstance(field.widget, forms.CheckboxSelectMultiple):
                 field.widget.attrs.update({
@@ -44,11 +45,11 @@ class StyledForMixin:
 
 
 # Django Model Form
-class TaskModelForm(StyledForMixin, forms.ModelForm):
+class TaskModelForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = Task
         fields = ['title', 'description', 'due_date', 'assigned_to']
-        widget = {
+        widgets = {
             'due_date': forms.SelectDateWidget,
             'assigned_to': forms.CheckboxSelectMultiple
         }
@@ -57,15 +58,16 @@ class TaskModelForm(StyledForMixin, forms.ModelForm):
         ''' Manual Widget '''
         # widgets = {
         #     'title': forms.TextInput(attrs={
-        #         'class': "border border-gray-500 w-full rounded-lg shadow-sm focus:border-rose-500 focus:ring-rose-500",
+        #         'class': "border-2 border-gray-300 w-full p-3 rounded-lg shadow-sm focus:outline-none focus:border-rose-500 focus:ring-rose-500",
         #         'placeholder': "Enter task title"
         #     }),
         #     'description': forms.Textarea(attrs={
-        #         'class': "border border-gray-500 w-full rounded-lg shadow-sm focus:border-rose-500 focus:ring-rose-500",
-        #         'placeholder': "Described task details..."
+        #         'class': "border-2 border-gray-300 w-full p-3 rounded-lg shadow-sm resize-none focus:outline-none focus:border-rose-500 focus:ring-rose-500",
+        #         'placeholder': "Described task details...",
+        #         'rows': 5,
         #     }),
         #     'due_date': forms.SelectDateWidget(attrs={
-        #         'class': "border border-gray-500 rounded-lg shadow-sm focus:border-rose-500 focus:ring-rose-500"
+        #         'class': "border-2 border-gray-300 p-2 rounded-lg shadow-sm focus:outline-none focus:border-rose-500 focus:ring-rose-500"
         #     }),
         #     'assigned_to': forms.CheckboxSelectMultiple(attrs={
         #         'class': "space-y-2",
@@ -73,6 +75,6 @@ class TaskModelForm(StyledForMixin, forms.ModelForm):
         # }
     
     ''' Widget Using Mixing'''
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, *arg, **kwarg):
+        super().__init__(*arg, **kwarg)
         self.apply_styled_widgets()
